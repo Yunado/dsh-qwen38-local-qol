@@ -16,6 +16,7 @@ import {
   chunksFromCompletion,
   chatCompletionsUrl,
   scrubControlTokens,
+  PROVIDER_PROTOCOL_ERROR_CODE,
 } from '../src/wire.js'
 import { DEFAULT_THINKING_BUDGETS } from '../src/config.js'
 
@@ -425,4 +426,13 @@ test('scrub: a marker split across blocks is caught after the join; plain text u
 test('scrubControlTokens: non-strings pass through; ordinary angle/pipe text is untouched', () => {
   assert.equal(scrubControlTokens(undefined), undefined)
   assert.equal(scrubControlTokens('plain < text | pipe > angles <|> not-a-token'), 'plain < text | pipe > angles <|> not-a-token')
+})
+
+test('createChunkTranslator: end() without a finish_reason refuses to report a finish', () => {
+  const translator = createChunkTranslator()
+  translator.accept({ choices: [{ delta: { content: 'partial' } }] })
+  assert.throws(
+    () => translator.end(),
+    (error) => error.code === PROVIDER_PROTOCOL_ERROR_CODE && /without a finish_reason/.test(error.message),
+  )
 })

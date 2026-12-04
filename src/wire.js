@@ -608,6 +608,15 @@ export function createChunkTranslator() {
      * @returns the trailing `block-end`s, `usage`, and `finish` chunks.
      */
     end() {
+      // A stream is complete only when the server says how it finished. One
+      // that ends without a finish_reason (the connection closed early, or a
+      // proxy ended it with [DONE]) may hold a cut-off answer or tool call, so
+      // it fails rather than reporting a stop.
+      if (!finishReason) {
+        const error = new Error('dsh-qwen38-local-qol: the stream ended without a finish_reason, so the response may be incomplete')
+        error.code = PROVIDER_PROTOCOL_ERROR_CODE
+        throw error
+      }
       const chunks = []
       for (const [index, block] of blocks) {
         if (block.type === 'reasoning') {
