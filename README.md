@@ -15,20 +15,20 @@ A QoL plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 ## Install
 
 ```sh
-dsh plugin --profile web add github:Yunado/dsh-qwen38-local-qol#v0.3.8
+dsh plugin --profile web add github:Yunado/dsh-qwen38-local-qol#v0.3.9
 ```
 
 Recommended: pin a release tag (newest tag listed on [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases)); drop the `#tag` fragment to track `main`, the bleeding edge.
 
 Restart `dsh web`: the plugin's bundle patch **declares** the **`qwen38`** agent preset (full roster with the qol compaction backend) and points the profile default at it when no default is configured - nothing is generated on disk at boot. New sessions use it automatically; existing sessions keep the preset they were created with.
 
-You can also pin a specific release: add a tag to the spec (`#v0.3.8` or any past release). See [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases) for what each tag pins and how to upgrade from it. Pinning a tag is the recommended setup - `main` is the bleeding edge (unreleased fixes and experiments land there first); move off a tag only when you actually want the newest changes.
+You can also pin a specific release: add a tag to the spec (`#v0.3.9` or any past release). See [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases) for what each tag pins and how to upgrade from it. Pinning a tag is the recommended setup - `main` is the bleeding edge (unreleased fixes and experiments land there first); move off a tag only when you actually want the newest changes.
 
 ## DSH compatibility
 
 | DSH host | Plugin | Status |
 |---|---|---|
-| 0.2.2-alpha.2 and newer (production runs 0.2.2-alpha.2) | `#v0.3.8` | tested (production, first on `#v0.3.4`); v0.3.3 and older presets fail to mount there: upstream merged `list_agents` into the control plugin and dropped the `@deepseek-ai/dsh-tool-subagent-control/list-agents` export the qwen38 roster row referenced
+| 0.2.2-alpha.2 - 0.2.2-rc.5 (production runs 0.2.2-rc.2) | `#v0.3.9` | tested (production, first on `#v0.3.4`); v0.3.3 and older presets fail to mount there: upstream merged `list_agents` into the control plugin and dropped the `@deepseek-ai/dsh-tool-subagent-control/list-agents` export the qwen38 roster row referenced. 0.2.3-alpha hosts are a different tool-registry and client-generation era: not exercised
 | 0.2.1-alpha.1 - 0.2.2-alpha.1 (production ran 0.2.1-rc.2) | `#v0.3.3` | tested (production, 0.2.1-alpha.1 and 0.2.1-rc.2); older plugin tags fail every turn there, the host removed the built-in `{{cwd}}` prompt variable |
 | 0.2.0-rc.2 | `#v0.3.2` or `#v0.3.3` | tested (production); v0.3.3 only removes content on top, no new host requirements |
 | 0.1.7-alpha.1 - 0.2.0-rc.1 | `#v0.3.3` | should work - same seam batch, not exercised |
@@ -42,7 +42,7 @@ Upgrading from v0.2.0 (host first, then plugin):
 # 1) update the DSH host to 0.2.0-rc.2 or newer (normal host update).
 # 2) re-pin the plugin (profile dir; Windows: %USERPROFILE%\.dsh\profiles\web):
 cd ~/.dsh/profiles/web
-npm pkg set 'dependencies.dsh-qwen38-local-qol=github:Yunado/dsh-qwen38-local-qol#v0.3.8'
+npm pkg set 'dependencies.dsh-qwen38-local-qol=github:Yunado/dsh-qwen38-local-qol#v0.3.9'
 pnpm install
 rm -rf ~/.dsh/.agent-presets/qwen38    # optional: old boot-generated preset (superseded, inert)
 # 3) restart dsh web. Sessions already on qwen38 keep working (same id, new
@@ -59,6 +59,7 @@ rm -rf ~/.dsh/.agent-presets/qwen38    # optional: old boot-generated preset (su
 - **Per-request thinking budgets.** The llama.cpp line sends the selected per-effort budget on every request (`reasoning_effort` + `reasoning_budget_tokens`, overrides the server's `--reasoning-budget`); the NInfer engine reads its single thinking budget from the server startup flag (`--default-thinking-budget`); the settings tab shows that as a note on the NInfer line (no input), while `defaultThinkingBudget` stays valid as a headless/env config field; the TabbyAPI line accepts both natively; the oMLX line (Apple Silicon MLX) accepts native top-level `thinking_budget` and `chat_template_kwargs.enable_thinking`, so per-effort budgets ride every request.
 - **A compaction backend.** The summarizer's prefill is trimmed (recent reasoning only, images downgraded to text placeholders, tool results capped), and each compaction call's output cap is derived per call from the trimmed prefill and the active line's window (never below the line's full output cap, raised when the window affords it, and a prefill that cannot fit either is refused before the call with the geometry numbers named), running thinking-off. Checkpoints stop getting truncated at the token cap on small windows, and a geometrically hopeless summary run is never started. The trigger point is a live slider in the settings tab (default 80% of the window).
 - **Vision in tool results.** Image blocks nested in tool results (for example `read_image` output) ride the wire instead of being dropped: a resolved image travels inside a multimodal tool message (a content array with an `image_url` entry); an unreadable one degrades to the same text placeholder as the user side, so the model sees that an image was there but its pixels were not.
+- **Stream integrity checks.** A stream through this plugin is treated as complete only when the server says so: a response that ends without a `finish_reason` (a connection closed part-way, a proxy sending `[DONE]` after its own upstream failed) fails as `PROVIDER_PROTOCOL_ERROR` instead of presenting a cut-off answer, tool call, or compaction summary as a finished one. Normal `stop` / `tool_calls` / `length` endings and the non-streaming path behave as before.
 - **A settings tab** that configures all lines, live.
 
 ## The settings tab
@@ -168,20 +169,20 @@ Host half = plain ESM JavaScript with JSDoc; the browser half is built by `scrip
 ## 安装
 
 ```sh
-dsh plugin --profile web add github:Yunado/dsh-qwen38-local-qol#v0.3.8
+dsh plugin --profile web add github:Yunado/dsh-qwen38-local-qol#v0.3.9
 ```
 
 推荐钉 release tag（最新 tag 见 [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases)）；去掉 `#tag` 即跟随前沿线 `main`。
 
 重启 `dsh web`：插件的 bundle patch **声明**了 **`qwen38`** agent preset（完整 roster + qol 压缩后端），未配置默认时把 profile 默认指向它 —— boot 期间不写盘生成任何东西。新会话自动使用；已有会话保留创建时的 preset。
 
-也可以钉住某个具体 release：在 spec 里加 tag（`#v0.3.8` 或任意历史 tag）。每个 tag 钉住什么、之后怎么升，见 [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases)。推荐钉 tag：`main` 是前沿线（未发布的修复和实验先进 main），确有需求再离开 tag。
+也可以钉住某个具体 release：在 spec 里加 tag（`#v0.3.9` 或任意历史 tag）。每个 tag 钉住什么、之后怎么升，见 [Releases](https://github.com/Yunado/dsh-qwen38-local-qol/releases)。推荐钉 tag：`main` 是前沿线（未发布的修复和实验先进 main），确有需求再离开 tag。
 
 ## DSH 兼容性
 
 | DSH 宿主 | 插件版本 | 状态 |
 |---|---|---|
-| 0.2.2-alpha.2 起（生产实跑 0.2.2-alpha.2） | `#v0.3.8` | 实测通过（生产，先跑 `#v0.3.4`）；v0.3.3 及更老的 preset 在该宿主上挂载失败：上游把 `list_agents` 并入 control 主插件并删除了 qwen38 名册引用的 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 导出
+| 0.2.2-alpha.2 - 0.2.2-rc.5（生产实跑 0.2.2-rc.2） | `#v0.3.9` | 实测通过（生产，先跑 `#v0.3.4`）；v0.3.3 及更老的 preset 在该宿主上挂载失败：上游把 `list_agents` 并入 control 主插件并删除了 qwen38 名册引用的 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 导出。0.2.3-alpha 宿主属于另一套工具注册与客户端世代：未对其验证
 | 0.2.1-alpha.1 - 0.2.2-alpha.1（生产曾实跑 0.2.1-rc.2） | `#v0.3.3` | 实测通过（生产，0.2.1-alpha.1 与 0.2.1-rc.2）；更老的插件 tag 在该宿主上每轮必炸（上游移除了内置 `{{cwd}}` 提示词变量） |
 | 0.2.0-rc.2 | `#v0.3.2` 或 `#v0.3.3` | 实测通过（生产）；v0.3.3 在其上只做减法，不要求宿主新功能 |
 | 0.1.7-alpha.1 - 0.2.0-rc.1 | `#v0.3.3` | 应可用 - 同一批缝，未实测 |
@@ -195,7 +196,7 @@ dsh plugin --profile web add github:Yunado/dsh-qwen38-local-qol#v0.3.8
 # 1) 先把 DSH 宿主升到 0.2.0-rc.2 或更新（正常宿主更新）。
 # 2) 重钉插件（profile 目录；Windows：%USERPROFILE%\.dsh\profiles\web）：
 cd ~/.dsh/profiles/web
-npm pkg set 'dependencies.dsh-qwen38-local-qol=github:Yunado/dsh-qwen38-local-qol#v0.3.8'
+npm pkg set 'dependencies.dsh-qwen38-local-qol=github:Yunado/dsh-qwen38-local-qol#v0.3.9'
 pnpm install
 rm -rf ~/.dsh/.agent-presets/qwen38    # 可选：旧 boot 生成的 preset（已被取代，惰性）
 # 3) 重启 dsh web。已在用 qwen38 的会话无缝继续（同 id、新声明接管）。
@@ -211,6 +212,7 @@ rm -rf ~/.dsh/.agent-presets/qwen38    # 可选：旧 boot 生成的 preset（�
 - **逐请求 thinking 预算。** llama.cpp 线每请求发送所选 effort 的预算（`reasoning_effort` + `reasoning_budget_tokens`，覆盖服务端 `--reasoning-budget`）；NInfer 引擎的 thinking 预算由服务端启动参数（`--default-thinking-budget`）决定；设置 tab 在 NInfer 线只显示说明（无输入），`defaultThinkingBudget` 字段保留为 headless/env 配置项；TabbyAPI 线两者都原生接受；oMLX 线（Apple Silicon MLX）原生接受顶层 `thinking_budget` 与 `chat_template_kwargs.enable_thinking`，逐请求按档发送。
 - **压缩（compaction）后端。** 摘要 prefill 先裁剪（只留近 N 轮 reasoning、图片降为文本占位符、工具结果按字数帽截断），每次压缩调用的输出帽按"裁剪后的 prefill + 当前线窗口"逐次推导（不低于该线完整输出帽，窗口允许则上调；两头都装不下的 prefill 在调用前就带着几何数字被拒绝），且强制 thinking off；小窗口下 checkpoint 不再被 token 帽截断，注定跑不完的摘要也不会白跑。触发点是设置页的实时滑杆（默认窗口的 80%）。
 - **工具结果里的图片不再丢弃。** 嵌套在 tool-result 内的 image block（如 `read_image` 的结果）现在会上线：attachment 能解出 data URL 时，图以多模态 tool 消息（content 数组 + `image_url` 条目）发送；读不出来时用与用户侧相同的文本占位符，模型知道"这里有张图但看不见像素"。
+- **流完整性校验。** 经本插件的流只有服务端亲口交代了收尾方式才算完整：没有 `finish_reason` 就结束的流（连接中途关闭、代理自己上游失败了还发 `[DONE]`）现在按 `PROVIDER_PROTOCOL_ERROR` 报错，而不是把截断的回答、工具调用或压缩摘要当成完整结果。正常的 `stop` / `tool_calls` / `length` 结束与非流式路径行为不变。
 - **设置 tab**：图形化配置四条服务线，即时生效。
 
 ## 设置 tab
