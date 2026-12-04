@@ -153,7 +153,8 @@ http://localhost:8080/v1`，c95e226 的"新装开在 llama 线"意图）；其�
 | maxTokens | `max_tokens` | `max_tokens` | `max_tokens` | `max_tokens` |
 
 finish_reason 映射：`stop`→stop、`tool_calls`→tool-calls、`length`→**max-tokens**
-（截断不当完成报，dsh-llamacpp 同款）。错误 = `LlmError` 稳定 code 表
+（截断不当完成报，dsh-llamacpp 同款）。流结束却没有 finish_reason（连接提前关闭，或代理直接发 `[DONE]`）
+→ PROVIDER_PROTOCOL_ERROR，不报 stop：被截断的正文、工具调用或压缩摘要不当完成。错误 = `LlmError` 稳定 code 表
 （PROVIDER_UNREACHABLE / _HTTP_ERROR / _ERROR / _PROTOCOL_ERROR / UNSUPPORTED_CONTENT）。
 
 ## 6. 文件布局

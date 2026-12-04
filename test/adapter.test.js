@@ -428,3 +428,56 @@ test('imageRequestPricing: the llama.cpp line prices every image at the server c
     [[1536, ''], [1536, '']],
   )
 })
+
+/**
+ * Drain a stream, keeping what it yielded before it failed.
+ * @returns {{ chunks: object[], error: unknown }}
+ */
+async function drain(adapter) {
+  const chunks = []
+  try {
+    for await (const chunk of adapter.stream(options())) chunks.push(chunk)
+  } catch (error) {
+    return { chunks, error }
+  }
+  return { chunks, error: undefined }
+}
+
+test('stream: a body that ends mid-answer without a finish_reason fails as a protocol error, not a stop', async () => {
+  const frames = [
+    'data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"The slope is 0.00"}}]}\n\n',
+    // The connection then closes cleanly: no finish_reason, no [DONE].
+  ]
+  const { fetch } = fakeFetch(sseResponse(frames))
+  const { chunks, error } = await drain(new QwenLocalAdapter({ ...CONFIG, fetch }))
+  assert.equal(error?.code, 'PROVIDER_PROTOCOL_ERROR')
+  assert.match(error.message, /without a finish_reason/)
+  assert.ok(!chunks.some((chunk) => chunk.type === 'finish'), 'no finish is reported for an incomplete stream')
+})
+
+test('stream: [DONE] without a finish_reason fails as a protocol error', async () => {
+  const frames = [
+    'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n',
+    'data: [DONE]\n\n',
+  ]
+  const { fetch } = fakeFetch(sseResponse(frames))
+  const { chunks, error } = await drain(new QwenLocalAdapter({ ...CONFIG, fetch }))
+  assert.equal(error?.code, 'PROVIDER_PROTOCOL_ERROR')
+  assert.ok(!chunks.some((chunk) => chunk.type === 'finish'))
+})
+
+test('stream: a tool call cut off mid-arguments is not delivered as a complete call', async () => {
+  const frames = [
+    'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"bash","arguments":""}}]}}]}\n\n',
+    'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\\"command\\": \\"rm -rf corella-pl"}}]}}]}\n\n',
+  ]
+  const { fetch } = fakeFetch(sseResponse(frames))
+  const { chunks, error } = await drain(new QwenLocalAdapter({ ...CONFIG, fetch }))
+  assert.equal(error?.code, 'PROVIDER_PROTOCOL_ERROR')
+  assert.ok(!chunks.some((chunk) => chunk.type === 'finish'))
+  assert.ok(
+    !chunks.some((chunk) => chunk.type === 'block-end' && chunk.block?.type === 'tool-call'),
+    'the truncated tool call is never closed as a complete block',
+  )
+})
