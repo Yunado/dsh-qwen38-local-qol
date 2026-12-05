@@ -123,6 +123,20 @@ test('buildQwenBody: absent effort — thinking off, no budget', () => {
   assert.ok(!('thinking_budget' in body))
 })
 
+test('buildQwenBody: auxiliary purpose keeps the tools but forbids calling them', () => {
+  const tools = [{ name: 'bash', description: 'Run a command', parameters: { type: 'object', properties: {} } }]
+  for (const purpose of ['compaction', 'session-title']) {
+    const body = buildQwenBody({ model: 'qwen', purpose, tools, messages: [] }, 'qwen', OMLX)
+    assert.equal(body.tools.length, 1)
+    assert.equal(body.tool_choice, 'none')
+  }
+  const turn = buildQwenBody({ model: 'qwen', tools, messages: [] }, 'qwen', OMLX)
+  assert.equal(turn.tools.length, 1)
+  assert.ok(!('tool_choice' in turn))
+  const noTools = buildQwenBody({ model: 'qwen', purpose: 'compaction', messages: [] }, 'qwen', OMLX)
+  assert.ok(!('tool_choice' in noTools))
+})
+
 test('buildQwenBody: auxiliary purpose forces thinking off despite a set effort (all dialects)', () => {
   for (const config of [NINFER, LLAMACPP, TABBYAPI, OMLX]) {
     const body = buildQwenBody(

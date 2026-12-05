@@ -371,6 +371,11 @@ export function buildQwenBody(options, fallbackModel, config, imageDataUrls) {
   const effort = typeof options.reasoningEffort === 'string' ? options.reasoningEffort : undefined
   const thinkingOn = !auxiliary && effort !== undefined && effort !== 'off'
   const kwargs = { enable_thinking: thinkingOn }
+  // Auxiliary calls want text only. The tools stay in the request, so it
+  // still shares the main turn's prompt-cache prefix, but the model may not
+  // call one: a compaction reply that ends in a tool call instead of the
+  // summary leaves the compaction with no summary text.
+  if (auxiliary && body.tools) body.tool_choice = 'none'
   if (thinkingOn) {
     const wireEffort = config.thinkingLevelMap?.[effort] ?? effort
     if (usesTopLevelEffort(config.dialect)) {
