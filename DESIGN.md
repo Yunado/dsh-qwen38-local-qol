@@ -150,6 +150,7 @@ http://localhost:8080/v1`，c95e226 的"新装开在 llama 线"意图）；其�
 | thinking budget | `reasoning_budget_tokens`（服务端补丁输出 `completion_tokens_details.reasoning_tokens`） | 发送即忽略（服务端默认帽 16384） | `reasoning_budget_tokens`（原生按请求执行） | 顶层 `thinking_budget`（原生按请求执行，Pydantic model ChatCompletionRequest） |
 | vision | `image_url`（服务端 `--image-min/max-tokens` 强制 resize） | `image_url`（客户端预缩 ≤1024 长边） | `image_url`（token meter 未钉，请求正常） | `image_url`（token meter 未钉，请求正常） |
 | tools | 标准 `tools` 数组 + `tool_calls` 流 | 同左 | 同左 | 同左（OpenAI 兼容 `tool_calls` stream deltas） |
+| 辅助请求的 tools（`purpose: 'compaction'` / `'session-title'`） | 保留 `tools`（前缀缓存不变），另发 `tool_choice: 'none'`：不许调用工具，免得摘要只剩一个工具调用 | 同左 | 同左 | 同左 |
 | maxTokens | `max_tokens` | `max_tokens` | `max_tokens` | `max_tokens` |
 
 finish_reason 映射：`stop`→stop、`tool_calls`→tool-calls、`length`→**max-tokens**
