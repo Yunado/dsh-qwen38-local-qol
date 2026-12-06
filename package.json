@@ -62,12 +62,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Yunado/dsh-qwen38-local-qol.git"
+    "url": "git+https://github.com/Yunado/dsh-qwen-local-qol.git"
   },
   "bugs": {
-    "url": "https://github.com/Yunado/dsh-qwen38-local-qol/issues"
+    "url": "https://github.com/Yunado/dsh-qwen-local-qol/issues"
   },
-  "homepage": "https://github.com/Yunado/dsh-qwen38-local-qol#readme",
+  "homepage": "https://github.com/Yunado/dsh-qwen-local-qol#readme",
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
     "@deepseek-ai/cosmokit": "^1.8.5",
