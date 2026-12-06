@@ -8,9 +8,9 @@
 
 A QoL plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) for running **Qwen3.8 locally**, with no core patches and no pi-ai patchfile.
 
-- **Model support**: Qwen3.8-27B · Qwen3.8-Flash-Next
+- **Model support**: Qwen3.8-27B · Qwen3.8-Flash-Next · Qwen4-35B-A3B
 - **Serving engines**: llama.cpp `llama-server` · NInfer · TabbyAPI (ExLlamaV3) · oMLX (Apple Silicon MLX)
-- **Note**: the llama.cpp lane is the standard OpenAI-compatible `/v1` API - any server speaking it is expected to work there (Strata, Unsloth Desktop, LM Studio).
+- **Note**: the llama.cpp lane is the standard OpenAI-compatible `/v1` API - any server speaking it is expected to work there (Strata, Unsloth Desktop, LM Studio; Qwen4-35B-A3B served through basalt is production-tested).
 
 ## Install
 
@@ -162,9 +162,9 @@ Host half = plain ESM JavaScript with JSDoc; the browser half is built by `scrip
 
 给**本地跑 Qwen3.8** 的人用的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）QoL 插件，零核心补丁、零 pi-ai 补丁文件。
 
-- **模型支持**：Qwen3.8-27B · Qwen3.8-Flash-Next
+- **模型支持**：Qwen3.8-27B · Qwen3.8-Flash-Next · Qwen4-35B-A3B
 - **推理引擎**：llama.cpp `llama-server` · NInfer · TabbyAPI（ExLlamaV3）· oMLX（Apple Silicon MLX）
-- **注**：llama.cpp 线即标准 OpenAI 兼容 `/v1` API，任何说这套协议的服务器预期都能走这条线（Strata、Unsloth Desktop、LM Studio）。
+- **注**：llama.cpp 线即标准 OpenAI 兼容 `/v1` API，任何说这套协议的服务器预期都能走这条线（Strata、Unsloth Desktop、LM Studio；basalt 承载的 Qwen4-35B-A3B 已生产实测）。
 
 ## 安装
 
