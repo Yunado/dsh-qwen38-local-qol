@@ -10,7 +10,7 @@ A QoL plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 
 - **Model support**: Qwen3.8-27B · Qwen3.8-Flash-Next · Qwen4-35B-A3B · DeepSeek-V4.1-Flash · GLM-5.3-Flash
 - **Serving engines**: llama.cpp `llama-server` · NInfer · TabbyAPI (ExLlamaV3) · oMLX (Apple Silicon MLX)
-- **Note**: the llama.cpp lane is the standard OpenAI-compatible `/v1` API - any server speaking it is expected to work there (Strata, Unsloth Desktop, LM Studio). Production-tested through the Maya and basalt local inference stacks (DeepSeek-V4.1-Flash, GLM-5.3-Flash, Qwen4-35B-A3B).
+- **Note**: the llama.cpp lane is the standard OpenAI-compatible `/v1` API - any local inference stack speaking it is expected to work there, configure the `llamacpp` dialect: **basalt**, **Maya** (OpenAI/Anthropic-compatible), Strata-lineage servers, LM Studio, Unsloth Desktop. Thinking-budget and `tool_choice` fields are sent per dialect and honored when the server implements them, ignored otherwise. Production-tested through basalt (Qwen3.8 lines, Qwen4-35B-A3B) and Maya (DeepSeek-V4.1-Flash, GLM-5.3-Flash).
 
 ## Install
 
@@ -164,7 +164,7 @@ Host half = plain ESM JavaScript with JSDoc; the browser half is built by `scrip
 
 - **模型支持**：Qwen3.8-27B · Qwen3.8-Flash-Next · Qwen4-35B-A3B · DeepSeek-V4.1-Flash · GLM-5.3-Flash
 - **推理引擎**：llama.cpp `llama-server` · NInfer · TabbyAPI（ExLlamaV3）· oMLX（Apple Silicon MLX）
-- **注**：llama.cpp 线即标准 OpenAI 兼容 `/v1` API，任何说这套协议的服务器预期都能走这条线（Strata、Unsloth Desktop、LM Studio）。已经过 Maya 与 basalt 本地推理栈生产实测（DeepSeek-V4.1-Flash、GLM-5.3-Flash、Qwen4-35B-A3B）。
+- **注**：llama.cpp 线即标准 OpenAI 兼容 `/v1` API，任何说这套协议的本地推理栈预期都能走这条线，配置选 `llamacpp` dialect：**basalt**、**Maya**（OpenAI/Anthropic 兼容）、Strata 系服务器、LM Studio、Unsloth Desktop。thinking 预算与 `tool_choice` 字段按 dialect 发送，服务器实现了就生效、没实现就忽略。已经过 basalt（Qwen3.8 系、Qwen4-35B-A3B）与 Maya（DeepSeek-V4.1-Flash、GLM-5.3-Flash）生产实测。
 
 ## 安装
 
